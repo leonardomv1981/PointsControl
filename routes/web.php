@@ -16,6 +16,8 @@ use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 use Laravel\Fortify\Http\Controllers\ProfileInformationController;
 use Laravel\Fortify\Http\Controllers\PasswordController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
 
 // Grupo de rotas com prefixo de idioma
 Route::group(['prefix' => '{locale}', 'where' => ['locale' => 'en|pt']], function () {
@@ -78,6 +80,23 @@ Route::group(['prefix' => '{locale}', 'where' => ['locale' => 'en|pt']], functio
     Route::post('/registerInvite', [HomeController::class, 'registerInvite'])
         ->middleware('guest')
         ->name('register.invite');
+
+    // Sobrescrever as rotas de recuperação de senha do Fortify
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->middleware('guest')
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('guest')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->middleware('guest')
+        ->name('password.reset');
+
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('guest')
+        ->name('password.update');
 
     // Sobrescrever as rotas do perfil do Fortify
     Route::get('/user/profile', function () {
